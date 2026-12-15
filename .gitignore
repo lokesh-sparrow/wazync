@@ -12,3 +12,6 @@ qr.png
 # Builds
 *.exe
 dist/
+
+# Extension libraries (installed by build.ps1)
+node_modules/

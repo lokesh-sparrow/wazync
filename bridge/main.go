@@ -125,6 +125,8 @@ func main() {
 	if f, err := os.Create("bridge.log"); err == nil {
 		os.Stdout, os.Stderr = f, f
 	}
+	// Voice notes fetched for transcribing are temporary; clear any left from a previous run.
+	os.RemoveAll("tmp")
 
 	// A free local port of our own, so several users on one computer never clash.
 	listener, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port))

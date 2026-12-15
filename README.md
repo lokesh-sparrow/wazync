@@ -19,7 +19,8 @@
 
 </div>
 
-Save documents shared in WhatsApp groups into your own folders, by asking Claude.
+Save documents shared in WhatsApp groups into your own folders, and turn voice notes
+into text, by asking Claude.
 
 Ask *"get today's ACME documents to D:\Clients\ACME\October"* and Claude checks the
 connection, finds the group, saves every new file into that folder, names each one
@@ -33,7 +34,7 @@ number: there is no sending code in it.
 You need Windows, [Claude Desktop](https://claude.ai/download) and your phone with
 WhatsApp.
 
-1. Download `wazync-1.0.3.mcpb` from the
+1. Download `wazync-1.1.0.mcpb` from the
    [latest release](https://github.com/lokesh-sparrow/wazync/releases/latest).
 2. Drag it into Claude Desktop (or double-click it) and choose **Install**.
 3. In a new chat, ask **"link my WhatsApp"**. A QR code appears in the chat. On
@@ -54,6 +55,24 @@ Ask in plain words, for example:
 
 Wazync saves only into the folder you name, never overwrites a file, and never
 saves the same file to the same folder twice.
+
+### Voice notes
+
+Ask what someone said in a voice note, and Wazync turns it into text on your own
+computer with [Shruti](https://huggingface.co/udgamlabs/Shruti-ONNX), an offline
+speech-to-text model by Udgam Labs. No audio leaves your computer.
+
+> What did Ravi say in his voice notes in the ACME group today?
+
+- Shruti reads 22 Indian languages, among them Hindi, Tamil, Telugu, Malayalam,
+  Kannada, Bengali, Marathi, Gujarati, Punjabi and Urdu. Each language's model also
+  understands English and the mix of the two, such as Hindi with English or Tamil with
+  English.
+- The first time you use a language, its model is downloaded once (about 52 MB).
+  After that it works offline.
+- Set your usual language once in Claude Desktop → Settings → Extensions → Wazync →
+  **Voice note language**, or just say it in your request.
+- Transcripts are automatic and can contain mistakes, especially with names.
 
 ### File names
 
@@ -97,6 +116,7 @@ my own team". They apply on top of the built-in ones.
 | list_media | Lists the files shared in a chat, with name, sender and whether each one was already saved |
 | save_media | Saves a file into a folder and gives Claude its content for naming |
 | rename_saved_file | Renames a file that Wazync saved, never overwriting |
+| transcribe_voice_note | Turns a voice note into text on your computer, in Indian languages and English |
 
 ## How it works
 
@@ -124,7 +144,9 @@ record of your chats as messages arrive.
   the computer's administrators) can open it. Turn on BitLocker for full-disk
   encryption.
 - **Local only.** Wazync itself sends nothing anywhere except its connection to
-  WhatsApp. What Claude reads through the tools becomes part of your Claude
+  WhatsApp. The only other download is a voice-note language's model, once, from
+  Hugging Face; voice notes themselves are transcribed on your computer and never
+  uploaded. What Claude reads through the tools becomes part of your Claude
   conversation, like anything else you share with Claude. Other computers on your
   network cannot reach the bridge, and other users of the same computer are refused
   without the secret key.
@@ -146,7 +168,7 @@ record of your chats as messages arrive.
 
 ## Build from source
 
-With [Go](https://go.dev/dl/) 1.26 or newer installed, run in PowerShell:
+With [Go](https://go.dev/dl/) 1.26 or newer and [Node.js](https://nodejs.org/) 20 or newer installed, run in PowerShell:
 
 ```powershell
 git clone https://github.com/lokesh-sparrow/wazync.git
@@ -154,7 +176,7 @@ cd wazync
 .\build.ps1
 ```
 
-This creates `dist\wazync-1.0.3.mcpb`, ready to install as above.
+This creates `dist\wazync-1.1.0.mcpb`, ready to install as above.
 
 ## Credits
 
@@ -162,7 +184,12 @@ Wazync builds on [whatsapp-mcp](https://github.com/lharries/whatsapp-mcp) by Luk
 Harries (MIT) and uses [whatsmeow](https://github.com/tulir/whatsmeow) (MPL-2.0) for
 the WhatsApp connection, [modernc.org/sqlite](https://gitlab.com/cznic/sqlite)
 (BSD-3-Clause) for the local record and [ledongthuc/pdf](https://github.com/ledongthuc/pdf)
-(BSD-3-Clause) to read PDF text.
+(BSD-3-Clause) to read PDF text. Voice notes are transcribed with
+[Shruti](https://huggingface.co/udgamlabs/Shruti-ONNX) by Udgam Labs (Apache-2.0),
+run with [ONNX Runtime](https://onnxruntime.ai/) (MIT), and decoded with
+[ogg-opus-decoder](https://github.com/eshaz/wasm-audio-decoders) (MIT), which uses
+libopus (BSD-3-Clause) and [codec-parser](https://github.com/eshaz/codec-parser)
+(LGPL-3.0-or-later, included unchanged with its licence).
 
 ## Disclaimer
 

@@ -158,6 +158,26 @@ func serveAPI(listener net.Listener, b *Bridge, token string) {
 		writeJSON(w, 200, saveResult(path, false))
 	})
 
+	// A voice note fetched only to be transcribed: it goes to the bridge's own tmp folder,
+	// is not recorded as saved, and the extension deletes it straight after.
+	mux.HandleFunc("POST /api/fetch", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			MessageID string `json:"message_id"`
+			ChatJID   string `json:"chat_jid"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.MessageID == "" || req.ChatJID == "" {
+			fail(w, 400, "message_id and chat_jid are required")
+			return
+		}
+		tmp, _ := filepath.Abs("tmp")
+		path, err := saveMedia(b, req.MessageID, req.ChatJID, tmp)
+		if err != nil {
+			fail(w, 502, "%v", err)
+			return
+		}
+		writeJSON(w, 200, map[string]string{"path": path})
+	})
+
 	mux.HandleFunc("POST /api/rename", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			Path    string `json:"path"`

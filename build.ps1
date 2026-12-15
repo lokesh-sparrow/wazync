@@ -16,7 +16,20 @@ try {
 } finally { Pop-Location }
 
 Copy-Item "$root\extension\manifest.json", "$root\extension\icon.png", "$root\LICENSE" $stage
-Copy-Item "$root\server\index.js" "$stage\server"
+Copy-Item "$root\server\index.js", "$root\server\voice.js", "$root\server\package.json", "$root\server\package-lock.json" "$stage\server"
+
+# Libraries for voice notes: installed exactly as locked, then trimmed to the files Node uses.
+# Licence files are kept.
+Push-Location "$stage\server"
+try {
+    npm ci --omit=dev --no-audit --no-fund --loglevel=error
+    if ($LASTEXITCODE -ne 0) { throw "npm ci failed" }
+} finally { Pop-Location }
+$ort = "$stage\server\node_modules\onnxruntime-web"
+Get-ChildItem "$ort\dist" -File | Where-Object { $_.Name -notin @("ort.node.min.js", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm") } | Remove-Item
+Remove-Item "$ort\lib" -Recurse -Force -ErrorAction SilentlyContinue
+Get-ChildItem "$stage\server\node_modules" -Recurse -File -Include *.map, *.ts, *.md |
+    Where-Object { $_.Name -notlike "LICENSE*" } | Remove-Item
 
 $out = "$root\dist\wazync-$version.mcpb"
 Remove-Item $out -ErrorAction SilentlyContinue

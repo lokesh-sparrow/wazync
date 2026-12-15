@@ -1,0 +1,10 @@
+{
+  "name": "wazync-extension",
+  "private": true,
+  "description": "Wazync Claude Desktop extension: tools, plus offline voice note transcription",
+  "license": "MIT",
+  "dependencies": {
+    "ogg-opus-decoder": "1.7.5",
+    "onnxruntime-web": "1.31.1"
+  }
+}

@@ -59,5 +59,10 @@ func lockInstance(path string) error {
 		f.Close()
 		return err
 	}
-	return nil // keep f open for the life of the process
+	// Held in a package variable: if the file became unreachable, Go would close it
+	// during garbage collection and silently release the lock.
+	instanceLock = f
+	return nil
 }
+
+var instanceLock *os.File
